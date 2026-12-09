@@ -33,6 +33,10 @@ Optional environment variables:
   Unset or empty uses Codex's standard instructions. Paths expand `~`; relative paths are resolved against
   `CODEX_TELEGRAM_REPO_DIR`, and absolute paths are supported. A missing configured file logs a warning and
   uses standard instructions; other read errors remain fatal.
+- `CODEX_TELEGRAM_DEFAULT_MODEL` - model to request when creating an ordinary or guest Codex thread.
+- `CODEX_TELEGRAM_DEFAULT_REASONING_EFFORT` - reasoning effort to request at thread creation, such as `medium`.
+  Each setting is optional. An unset or blank value uses the Codex default for that setting.
+  The bot sends these values only on `thread/start`.
 - `CODEX_TELEGRAM_APP_SERVER_SOCKET` - Unix socket of the shared Codex app-server; defaults to
   `$CODEX_HOME/app-server-control/app-server-control.sock`, or `~/.codex/app-server-control/app-server-control.sock`
   when `CODEX_HOME` is unset.

@@ -5114,6 +5114,51 @@ class CodexProgressLoggingTest(unittest.TestCase):
         self.assertEqual(resume_call.args[0], "thread/resume")
         self.assertNotIn("serviceTier", resume_call.args[1])
 
+    def test_model_and_reasoning_defaults_apply_independently_on_thread_creation(self) -> None:
+        for model, effort, expected_model, expected_effort in (
+            (None, None, None, None),
+            ("", "  ", None, None),
+            (" test-model ", None, "test-model", None),
+            (None, " high ", None, "high"),
+            ("test-model", "medium", "test-model", "medium"),
+        ):
+            with self.subTest(model=model, effort=effort):
+                environment = {
+                    "TELEGRAM_BOT_TOKEN": "test-token",
+                    "TELEGRAM_ALLOWED_CHAT_IDS": "-1001",
+                }
+                if model is not None:
+                    environment["CODEX_TELEGRAM_DEFAULT_MODEL"] = model
+                if effort is not None:
+                    environment["CODEX_TELEGRAM_DEFAULT_REASONING_EFFORT"] = effort
+                with patch.dict(os.environ, environment, clear=True):
+                    client = CodexAppServerClient(Config.from_env())
+                client.start = MagicMock()
+                client.request = MagicMock(return_value={"thread": {"id": "thread-one"}})
+
+                thread_id = client.start_thread()
+                start = client.request.call_args.args[1]
+                if expected_model is None:
+                    self.assertNotIn("model", start)
+                else:
+                    self.assertEqual(start["model"], expected_model)
+                if expected_effort is None:
+                    self.assertNotIn("model_reasoning_effort", start["config"])
+                else:
+                    self.assertEqual(start["config"]["model_reasoning_effort"], expected_effort)
+                self.assertEqual(start["config"]["web_search"], "live")
+
+                client.resume_thread(thread_id)
+                resume = client.request.call_args.args[1]
+                self.assertNotIn("model", resume)
+                self.assertNotIn("model_reasoning_effort", resume["config"])
+
+                client.request.return_value = {"turn": {"id": "turn-one"}}
+                client.start_turn(thread_id, "follow up", [], None)
+                turn = client.request.call_args.args[1]
+                self.assertNotIn("model", turn)
+                self.assertNotIn("effort", turn)
+
     def test_unconfigured_instructions_omit_override_without_warning(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             repo_dir = Path(temp_dir).resolve()

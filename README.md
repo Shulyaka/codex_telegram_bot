@@ -27,6 +27,8 @@ python bot.py
 
 Codex works in the current directory by default; set `CODEX_TELEGRAM_REPO_DIR`
 to use another repository. Set `CODEX_TELEGRAM_READ_ONLY=false` to allow edits.
+In `.env`, set `CODEX_TELEGRAM_DEFAULT_MODEL`, `CODEX_TELEGRAM_DEFAULT_REASONING_EFFORT`,
+or both to choose defaults for newly created threads. Leave either blank to use its Codex default.
 See [.env.sample](.env.sample) for other settings.
 
 ## systemd

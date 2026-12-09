@@ -150,6 +150,8 @@ class Config:
     instructions_file: Path | None = None
     upload_dir: Path | None = None
     telegram_request_attempts: int = DEFAULT_TELEGRAM_REQUEST_ATTEMPTS
+    default_model: str | None = None
+    default_reasoning_effort: str | None = None
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -232,6 +234,8 @@ class Config:
             ),
             sticker_dir=sticker_dir,
             read_only=read_bool("CODEX_TELEGRAM_READ_ONLY", True),
+            default_model=os.environ.get("CODEX_TELEGRAM_DEFAULT_MODEL", "").strip() or None,
+            default_reasoning_effort=os.environ.get("CODEX_TELEGRAM_DEFAULT_REASONING_EFFORT", "").strip() or None,
             instructions_file=resolve_repo_relative_path(
                 os.environ.get("CODEX_TELEGRAM_INSTRUCTIONS_FILE"),
                 repo_dir,
@@ -2375,6 +2379,10 @@ class CodexAppServerClient:
     ) -> str:
         params = self._thread_configuration(dynamic_tools)
         params["threadSource"] = "codex_telegram_bot"
+        if self.config.default_model is not None:
+            params["model"] = self.config.default_model
+        if self.config.default_reasoning_effort is not None:
+            params["config"]["model_reasoning_effort"] = self.config.default_reasoning_effort
         if service_tier is not None:
             params["serviceTier"] = service_tier
         result = self.request(
