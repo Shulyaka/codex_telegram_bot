@@ -31,6 +31,23 @@ In `.env`, set `CODEX_TELEGRAM_DEFAULT_MODEL`, `CODEX_TELEGRAM_DEFAULT_REASONING
 or both to choose defaults for newly created threads. Leave either blank to use its Codex default.
 See [.env.sample](.env.sample) for other settings.
 
+## Install the Telegram skill for a project
+
+The bundled [telegram-replies skill](skills/telegram-replies/SKILL.md) teaches Codex how to
+format replies, deliver images and files, and use reactions and stickers. From the bot
+checkout, set `project` to the directory where Codex works for this bot
+(`CODEX_TELEGRAM_REPO_DIR`, or the bot's working directory by default).
+
+```bash
+project=/absolute/path/to/project
+mkdir -p "$project/.agents/skills"
+ln -s "$PWD/skills/telegram-replies" "$project/.agents/skills/"
+```
+
+Run this once per project. [Codex follows skill symlinks](https://learn.chatgpt.com/docs/build-skills),
+so updates come with the bot checkout. To keep an independent copy, use `cp -R` in place
+of `ln -s` during installation. Telegram users can write normally without naming the skill.
+
 ## systemd
 
 Adjust the paths in the two `.service` files for your installation, then install
